@@ -75,7 +75,7 @@ string runReadelf(const string& flag, const string& path){
 }
 
 string getHeaderData(const string& field, const string& input){
-	npos nfield = input.find(field);
+	int nfield = input.find(field);
 	string line = input.substr(nfield, input.find('\n', nfield) - nfield);
 	return line.substr(line.find_first_not_of(" \t", line.find(":")+1));
 }
