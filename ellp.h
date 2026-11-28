@@ -130,12 +130,22 @@ string runReadelf(const string& flag, const string& path); //this should take an
 
 string getHeaderData(const string& field, const string& input); //for "readelf -h 'path'"
 
-
 //list info data importer (auto)
 void importGenericData;
 void importDynsymData;
 void importHeaderData;
 void importSymbolData;
 void importRelationData;
+
+
+
+//insert last list
+void insertElf(apalah gitu);
+void insertSym(apalah gitu);
+void insertRel(apalah gitu);
+void insertGrc(apalah gitu);
+void insertDynsym(apalah gitu);
+
+
 
 #endif
