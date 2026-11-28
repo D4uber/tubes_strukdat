@@ -5,6 +5,8 @@
 
 using namespace std;
 
+typedef unsinged int uint;
+
 typedef struct elemenElf* adrElf;
 typedef struct elemenSym* adrSym;
 typedef struct elemenRel* adrRel;
@@ -12,8 +14,8 @@ typedef struct elemenGeneric* adrGrc;
 typedef struct elemenDynsym* adrDynsym;
 
 struct Elfinfo{
-        int id;
-        int fileSize;
+        uint id;
+        uint fileSize;
         string path;
         string machine;
         string elfClass;
@@ -25,7 +27,7 @@ struct Elfinfo{
 };
 
 struct DynsymEvidence{
-        int symbolIdx;
+        uint symbolIdx;
         string rawName;
         string role;
         string type;
@@ -34,14 +36,14 @@ struct DynsymEvidence{
 };
 
 struct RelInfo{
-        int id;
+        uint id;
         string roles;
         string origin;
         adrDynsym evidence;	
 };
 
 struct SymInfo{
-        int id;
+        uint id;
         string name;
         string origin;
 };
@@ -76,33 +78,33 @@ struct elemenRel{
 
 struct grcList{
 	adrGrc head;
-	int size;
+	uint size;
 };
 
 struct dynsymList{
 	adrDynsym head;
-	int size;
+	uint size;
 }:
 
 struct elfList{
         adrElf head;
         adrElf tail;
-        int size;
-        int nextId;
+        uint size;
+        uint nextId;
 };
 
 struct symList{
         adrSym head;
         adrSym tail;
-        int size;
-        int nextId;
+        uint size;
+        uint nextId;
 };
 
 struct relList{
         adrRel head;
         adrRel tail;
-        int size;
-        int nextId;
+        uint size;
+        uint nextId;
 };
 
 
@@ -117,6 +119,16 @@ void createDynsymList(dynsymList &L);
 //create elements
 adrElf createElfElm(ElfInfo E);
 
+//read the elf
+//readelf -h <path>     Architecture, ELF class, endianness
+//readelf -d -W <path>    SONAME and library dependencies
+//readelf --dyn-syms -W <path>    Dynamic symbols, imports, exports, and evidence
+//i mean i can prolly make one that can take any symbol right
+string runReadelf(const string& flag, const string& path); //this should take any flag and path we throw at it
+//the string output should hopefully be good
+//ITS GOOD LETSGOOO
+
+string getHeaderData(const string& field, const string& input); //for "readelf -h 'path'"
 
 
 #endif

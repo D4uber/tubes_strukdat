@@ -48,3 +48,34 @@ adrSym createSymElm(SymInfo data){
 	p->next = nullptr;
 	return p;
 }
+
+
+
+
+
+
+
+
+
+
+//reading elf
+string runReadelf(const string& flag, const string& path){ 
+	string command = "readelf " + flag + " " + path; //susceptable from injection but eh
+	FILE* pipe = popen(command.c_str(), "r");
+	if(pipe == nullptr){
+		return "readError";
+	}
+	char buffer[512]; //probably enough...
+	string output;
+	while (fgets(buffer, sizeof buffer, pipe) != nullptr){
+		output += buffer;
+	}
+	pclose(pipe);
+	return output;
+}
+
+string getHeaderData(const string& field, const string& input){
+	npos nfield = input.find(field);
+	string line = input.substr(nfield, input.find('\n', nfield) - nfield);
+	return line.substr(line.find_first_not_of(" \t", line.find(":")+1));
+}
