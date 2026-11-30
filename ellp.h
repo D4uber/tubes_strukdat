@@ -5,7 +5,7 @@
 
 using namespace std;
 
-typedef unsinged int uint;
+typedef unsigned int uint;
 
 typedef struct elemenElf* adrElf;
 typedef struct elemenSym* adrSym;
@@ -117,7 +117,12 @@ void createGrcList(grcList &L);
 void createDynsymList(dynsymList &L);
 
 //create elements
-adrElf createElfElm(ElfInfo E);
+adrElf createElfElm(ElfInfo data);
+adrSym createSymElm(SymInfo data);
+adr createGrcListElm(string data);
+adr createDynsmElm(DynsymEvidence data);
+
+
 
 //read the elf
 //readelf -h <path>     Architecture, ELF class, endianness
@@ -140,12 +145,13 @@ void importRelationData;
 
 
 //insert last list
-void insertElf(apalah gitu);
-void insertSym(apalah gitu);
-void insertRel(apalah gitu);
-void insertGrc(apalah gitu);
-void insertDynsym(apalah gitu);
+void insertLastElf(elfList &L, adrElf p);
+void insertLastSym(apalagitu);
+void insertLastRel(apalah gitu);
+void insertLastGrc(grcList &L, adrGrc p);
+void insertLastDynsym(dynsymList &L, adrDynsym p);
 
-
+//delete
+void deleteAfterElf(elfList L, adrElf prec, adrElf &p);
 
 #endif
