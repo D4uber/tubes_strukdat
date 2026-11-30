@@ -49,14 +49,14 @@ adrSym createSymElm(SymInfo data){
 	return p;
 }
 
-adr createGrcListElm(string data){
+adrGrc createGrcListElm(string data){
   adrGrc p = new elemenGrc;
   p -> info = data;
   p -> next = nullptr;
   return p;
 }
 
-adr createDynsmElm(DynsymEvidence data){
+adrDynsym createDynsmElm(DynsymEvidence data){
   adrDynsym p = new elemenDynsym;
   p -> info = data;
   p -> next = nullptr;
@@ -103,9 +103,20 @@ void insertLastDynsym(dynsymList &L, adrDynsym p){
 }
 
 //searching
+adrElf searchElf(elfList L, string &target){
+  adrElf p = L.head;
+  while (p != nullptr){
+    if (p->info == target){  //ini mau dibuat bisa cari semua info yang ada di tipe data ElfInfo dalam satu func ini atau pisah2?
+      return p;
+    }
+    p = p -> next;
+  }
+  return nullptr;
+}
+
 adrGrc searchGrc(adrGrc head, string &target){
   adrGrc p = head;
-  while (p != nullptr){       //gatau bener apa engga
+  while (p != nullptr){       
     if (p -> info == target){
       return p;
     }
@@ -114,13 +125,21 @@ adrGrc searchGrc(adrGrc head, string &target){
   return nullptr;
 }
 
-adrElf searchElf(elfList L, string &target){
-  adrElf p = L.head;
+adrDynsym searchDynsym(dynsymList L, string target){
+  adrDynsym p = L.head;
+  while (p != nullptr){
+    if (p -> info == target){  //yang ini juga mau dibuat cari semua info yang ada di tipe data DynsymEvidence atau gimana??
+      return p;
+    }
+    p = p -> next;
+  }
+  return nullptr;
 }
 
+
 //delete
-void deleteAfterELf(elfList L, ){
-  
+void deleteAfterELf(elfList &L, adrElf prec, adrElf &p){
+  if              //yang ini yakin ja? cuma delete after. la nanti kalo hapus yang paling depan ama belakang gimana? tetep butuh dlt first ama last gasih?
 }
 
 

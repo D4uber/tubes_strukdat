@@ -84,7 +84,7 @@ struct grcList{
 struct dynsymList{
 	adrDynsym head;
 	uint size;
-}:
+};
 
 struct elfList{
         adrElf head;
