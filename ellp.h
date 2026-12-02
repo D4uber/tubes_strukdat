@@ -152,6 +152,6 @@ void insertLastGrc(grcList &L, adrGrc p);
 void insertLastDynsym(dynsymList &L, adrDynsym p);
 
 //delete
-void deleteAfterElf(elfList L, adrElf prec, adrElf &p);
+void deleteElf(elfList L, adrElf prec, adrElf &p);
 
 #endif

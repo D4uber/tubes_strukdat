@@ -16,7 +16,7 @@ void createSymList(symList &L){
 	L.nextid = 1;
 }
 
-void createRelList(relList &L){
+void createRelList(relLi &L){
 	L.head = nullptr;
 	L.tail = nullptr;
 	L.size = 0;
@@ -125,10 +125,10 @@ adrGrc searchGrc(adrGrc head, string &target){
   return nullptr;
 }
 
-adrDynsym searchDynsym(dynsymList L, string target){
+adrDynsym searchDynsym(dynsymList L, string &target){
   adrDynsym p = L.head;
   while (p != nullptr){
-    if (p -> info == target){  //yang ini juga mau dibuat cari semua info yang ada di tipe data DynsymEvidence atau gimana??
+    if (p -> info.rawName == target){  //yang ini juga mau dibuat cari semua info yang ada di tipe data DynsymEvidence atau gimana??
       return p;
     }
     p = p -> next;
@@ -138,9 +138,97 @@ adrDynsym searchDynsym(dynsymList L, string target){
 
 
 //delete
-void deleteAfterELf(elfList &L, adrElf prec, adrElf &p){
-  if              //yang ini yakin ja? cuma delete after. la nanti kalo hapus yang paling depan ama belakang gimana? tetep butuh dlt first ama last gasih?
+
+void deleteElf(elfList &L, adrElf target){
+  if (L.head != nullptr && target != nullptr){
+    if (L.head == target){
+      L.head = L.head->next;
+      if (L.head == nullptr){
+        L.tail = nullptr;
+      }
+      while (target->info.needed != nullptr){
+        deleteGrc(target->info.needed, target->info.needed);
+      }
+      while (target->info.aliases != nullptr){
+        deleteGrc(target->info.aliases, target->info.aliases);
+      }
+      delete target;
+      target = nullptr;
+      L.size--;
+    }else{
+      adrElf prec = L.head;
+      while (prec->next != nullptr && prec->next != target){
+        prec = prec->next;
+      }
+      if (prec->next != nullptr){
+        if (target->next != nullptr){
+          prec ->next = target->next;
+        }else{
+          prec->next = nullptr;
+          L.tail = prec;
+        }
+        while (target->info.needed != nullptr){
+          deleteGrc(target->info.needed, target->info.needed);
+        }
+        while (target->info.aliases != nullptr){
+        deleteGrc(target->info.aliases, target->info.aliases);
+        }
+        delete target;
+        target = nullptr;
+        L.size--;
+      }
+    }
+  }
 }
+
+void deleteGrc(adrGrc &head, adrGrc target){
+  if (head != nullptr && target != nullptr){
+    if (head == target){                        //buat hapus first bandingin kepala ama target
+      head = head->next;
+      delete target;
+      target = nullptr;
+    }else{
+      adrGrc prec = head;
+      while (prec->next != nullptr && prec->next != target){
+        prec = prec->next;
+      }
+      if (prec->next != nullptr){
+        if (target->next != nullptr){        //after
+          prec->next = target->next;         
+        }else{                               //last
+          prec->next = nullptr;              
+        }
+        delete target;
+        target = nullptr;
+      }
+    }
+  }
+}
+
+void deleteDynsym(adrDynsym @head, adrDynsym target){
+  if (head != nullptr && target != nullptr){
+    if (head == target){
+      head = head->next;
+      delete target;
+      target = nullptr;
+    }else{
+      adrDynsym prec = head;
+      while (prec->next != nullptr && prec->next != target){
+        prec = prec->next;
+      }
+      if (prec->next != nullptr){
+        if (target->next != nullptr){
+          prec->next = target->next;
+        }else{
+          prec->next = nullptr;
+        }
+        delete target;
+        target = nullptr;
+      }
+    }
+  }
+}
+
 
 
 
@@ -169,3 +257,4 @@ string getHeaderData(const string& field, const string& input){
 	string line = input.substr(nfield, input.find('\n', nfield) - nfield);
 	return line.substr(line.find_first_not_of(" \t", line.find(":")+1));
 }
+
