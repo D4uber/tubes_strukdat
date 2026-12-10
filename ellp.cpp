@@ -64,7 +64,7 @@ adrDynsym createDynsmElm(DynsymEvidence data){
 }
 
 //insert list
-void insertLastELF(elfList &L, adrElf p){
+void insertELF(elfList &L, adrElf p){
   p -> info.id = L.nextid++;
   if (L.head == nullptr){
     L.head = p;
@@ -74,13 +74,14 @@ void insertLastELF(elfList &L, adrElf p){
     L.tail = p;
   }
   L.size++;
+  L.nextid++;
 }
 
-void insertLastGrc(grcList &L, adrGrc p){
+void insertGrc(grcList &L, adrGrc p){
   if (L.head == nullptr){
     L.head = p;
   }else{
-    adrDynsym q = L.head;
+    adrGrc q = L.head;
     while (q -> next != nullptr){
       q = q -> next;
     }
@@ -89,11 +90,11 @@ void insertLastGrc(grcList &L, adrGrc p){
   L.size++;
 }
 
-void insertLastDynsym(dynsymList &L, adrDynsym p){
+void insertDynsym(dynsymList &L, adrDynsym p){
   if (L.head == nullptr){
     L.head = p;
   }else{
-    adrGrc q = L.head;
+    adrDynSym q = L.head;
     while (q -> next != nullptr){
       q = q -> next;
     }
@@ -128,7 +129,7 @@ adrGrc searchGrc(adrGrc head, string &target){
 adrDynsym searchDynsym(dynsymList L, string target){
   adrDynsym p = L.head;
   while (p != nullptr){
-    if (p -> info == target){  //yang ini juga mau dibuat cari semua info yang ada di tipe data DynsymEvidence atau gimana??
+    if (p->info == target){  //yang ini juga mau dibuat cari semua info yang ada di tipe data DynsymEvidence atau gimana??
       return p;
     }
     p = p -> next;
@@ -169,3 +170,61 @@ string getHeaderData(const string& field, const string& input){
 	string line = input.substr(nfield, input.find('\n', nfield) - nfield);
 	return line.substr(line.find_first_not_of(" \t", line.find(":")+1));
 }
+
+string getNeedSO(const string& field, const string& input){
+        int start = input.find(field); //this outputs info, erasing is in parent func
+        return input.substr(input.find("[", start)+1, input.find("]", start)-input.find("]")-1);
+}
+
+void delNeedSOl(const string& field, string& input){
+        input.erase(input.find(field),input.find("]",input.find(field))-input.find(field)+1);
+}
+
+void importNeedSO(string input, ElfInfo& data){
+        while (input.contains("(NEEDED)")){
+                insertGrc(data.needed, createGrcListElm(getNeedSO("(NEEDED)", input)));
+                delNeedSOl("(NEEDED)", input);
+        }
+        if (input.contains("(SONAME)")){
+                data.soname = getNeedSO("(SONAME)", input);
+                delNeedSOl("(SONAME)", input);
+        }
+}
+
+
+
+
+// importers
+//
+// main
+// elflist ElfL
+// createElfList
+// ...
+// iterator elfl
+//      importelfdata elfl
+//      ...other imports
+// createElfList
+void importElfData(elfList& L, const string& path){ //dont forget to add a check if path is good
+        string header = runReadelf("-h", path);
+        string dynamic = runReadelf("-d -W", path);
+
+        ElfInfo data;
+        createGrcList(data.needed);
+
+        data.id = L.nextid;
+        data.fileSize = filesystem::file_size(path);
+        data.path = path;
+        data.machine = getHeaderData("Machine", header);
+        data.elfClass = getHeaderData("Class", header);
+        data.endian = getHeaderData("Data", header);
+        importNeedSO(dynamic, data);
+        data.origin = "Scanned";
+
+        insertELF(L, createElfElm(data));
+}
+
+// elf importer
+// first you create the elfdata
+// put that data into the elf element
+// then insert that element into list
+//

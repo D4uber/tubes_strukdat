@@ -2,6 +2,8 @@
 #define ELFLIST_H_INCLUDED
 
 #include <iostream>
+#include <filesystem>
+#include <cstdio>
 
 using namespace std;
 
@@ -22,8 +24,8 @@ struct Elfinfo{
         string endian;
         string soname;
         string origin;
-        adrGrc needed;
-        adrGrc aliases;
+        grcList needed;
+        grcList aliases;
 };
 
 struct DynsymEvidence{
@@ -134,11 +136,11 @@ string runReadelf(const string& flag, const string& path); //this should take an
 //ITS GOOD LETSGOOO
 
 string getHeaderData(const string& field, const string& input); //for "readelf -h 'path'"
-
+string getNeeded(string &input);
 //list info data importer (auto)
 void importGenericData;
 void importDynsymData;
-void importHeaderData;
+void importElfData;
 void importSymbolData;
 void importRelationData;
 
